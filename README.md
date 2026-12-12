@@ -1,16 +1,17 @@
-# React + Vite
+# Naurah's Kitchen
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal recipe website built with React and Vite. Visitors can explore recipes without an account and try recipe and category CRUD on the homepage. Owner preview sign-in keeps the visitor on that same page.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+## Pages
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `/` — recipe collection with category filters, ingredient search, and recipe/category management
+- `/recipe/:recipeId` — recipe details, ingredients, prep/cook time, servings, and cooking steps
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Guest edits are held in memory, are visible only in that page session, and do not reach a database. Owner sign-in is currently simulated; Supabase authentication and persistence are not connected. Owner changes are also temporary until the backend is added. Do not connect public writes to persistent data; enforce owner access with authentication and database policies before production.
