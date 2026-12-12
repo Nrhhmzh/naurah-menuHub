@@ -16,6 +16,7 @@ create table public.recipes (
   category_id uuid not null,
   name text not null check (char_length(btrim(name)) between 1 and 70),
   description text not null check (char_length(btrim(description)) between 1 and 180),
+  tips text not null default '',
   prep_time integer not null check (prep_time >= 0),
   cook_time integer not null check (cook_time >= 0),
   servings integer not null check (servings >= 1),
@@ -26,6 +27,7 @@ create table public.recipes (
   color text not null default 'rose',
   created_at timestamptz not null default pg_catalog.now(),
   updated_at timestamptz not null default pg_catalog.now(),
+  constraint recipes_tips_length_check check (char_length(tips) <= 500),
   constraint recipes_category_owner_fkey
     foreign key (category_id, owner_id)
     references public.categories (id, owner_id)

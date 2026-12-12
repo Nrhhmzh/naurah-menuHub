@@ -7,10 +7,10 @@ import { formatDuration } from '../theme'
 
 export default function RecipeDetails() {
   const { recipeId } = useParams()
-  const { recipes, categories, isLoading, error } = useRecipeData()
+  const { recipes, categories, favorites, favoritesError, toggleFavorite, isLoading, error } = useRecipeData()
   const [checkedIngredients, setCheckedIngredients] = useState([])
-  const [saved, setSaved] = useState(false)
   const recipe = recipes.find((item) => item.id === recipeId)
+  const saved = favorites.includes(recipeId)
 
   if (isLoading) {
     return <section className="detail-not-found section-wrap"><p>Loading recipe…</p></section>
@@ -59,12 +59,14 @@ export default function RecipeDetails() {
           <button
             className={`button recipe-save-button${saved ? ' is-saved' : ''}`}
             type="button"
+            aria-label={saved ? `Remove ${recipe.name} from saved recipes` : `Save ${recipe.name}`}
             aria-pressed={saved}
-            onClick={() => setSaved((value) => !value)}
+            onClick={() => toggleFavorite(recipe.id)}
           >
             <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved to your favorites' : 'Save this recipe'}
           </button>
+          {favoritesError && <p className="data-error" role="alert">{favoritesError}</p>}
         </div>
       </div>
 
@@ -90,7 +92,12 @@ export default function RecipeDetails() {
               )
             })}
           </ul>
-          <div className="recipe-note"><span>✿</span><p>A little tip: get everything out on the counter before you start. It makes cooking feel calmer.</p></div>
+          {recipe.tips?.trim() && (
+            <div className="recipe-note">
+              <span>✿</span>
+              <p><strong>A little tip:</strong> {recipe.tips}</p>
+            </div>
+          )}
         </section>
 
         <section className="instructions-panel" aria-labelledby="instructions-heading">

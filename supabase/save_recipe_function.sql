@@ -3,6 +3,7 @@ create or replace function public.save_recipe(
   p_category_id uuid,
   p_name text,
   p_description text,
+  p_tips text,
   p_prep_time integer,
   p_cook_time integer,
   p_servings integer,
@@ -29,11 +30,11 @@ begin
 
   if p_recipe_id is null then
     insert into public.recipes (
-      owner_id, category_id, name, description, prep_time, cook_time,
+      owner_id, category_id, name, description, tips, prep_time, cook_time,
       servings, difficulty, tag, image_url, is_published, color
     )
     values (
-      auth.uid(), p_category_id, p_name, p_description, p_prep_time, p_cook_time,
+      auth.uid(), p_category_id, p_name, p_description, coalesce(p_tips, ''), p_prep_time, p_cook_time,
       p_servings, p_difficulty, coalesce(p_tag, ''), coalesce(p_image_url, ''),
       p_is_published, coalesce(p_color, 'rose')
     )
@@ -43,6 +44,7 @@ begin
     set category_id = p_category_id,
         name = p_name,
         description = p_description,
+        tips = coalesce(p_tips, ''),
         prep_time = p_prep_time,
         cook_time = p_cook_time,
         servings = p_servings,
@@ -83,7 +85,7 @@ begin
 end;
 $$;
 
-revoke all on function public.save_recipe(uuid, uuid, text, text, integer, integer, integer, text, text, text, boolean, text, jsonb, jsonb)
+revoke all on function public.save_recipe(uuid, uuid, text, text, text, integer, integer, integer, text, text, text, boolean, text, jsonb, jsonb)
   from public, anon;
-grant execute on function public.save_recipe(uuid, uuid, text, text, integer, integer, integer, text, text, text, boolean, text, jsonb, jsonb)
+grant execute on function public.save_recipe(uuid, uuid, text, text, text, integer, integer, integer, text, text, text, boolean, text, jsonb, jsonb)
   to authenticated;

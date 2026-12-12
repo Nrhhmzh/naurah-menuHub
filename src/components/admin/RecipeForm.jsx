@@ -10,6 +10,7 @@ const blankRecipe = {
   name: '',
   category: '',
   description: '',
+  tips: '',
   prepTime: '10',
   cookTime: '15',
   servings: '2',
@@ -62,6 +63,7 @@ const selectStyles = {
 function recipeToForm(recipe) {
   return {
     ...recipe,
+    tips: recipe.tips || '',
     prepTime: String(recipe.prepTime),
     cookTime: String(recipe.cookTime),
     servings: String(recipe.servings),
@@ -96,6 +98,7 @@ function createRecipeSchema(categories) {
       .required('Choose a category.')
       .oneOf(categories.filter((item) => item.id !== 'all').map((item) => item.id), 'Choose an available category.'),
     description: yup.string().trim().required('Add a short description.').max(180, 'Use 180 characters or fewer.'),
+    tips: yup.string().trim().max(500, 'Use 500 characters or fewer.'),
     prepTime: yup.number().typeError('Enter prep time in whole minutes.').integer('Use whole minutes.').min(0, 'Time cannot be negative.').required('Enter prep time.'),
     cookTime: yup.number().typeError('Enter cook time in whole minutes.').integer('Use whole minutes.').min(0, 'Time cannot be negative.').required('Enter cook time.'),
     servings: yup.number().typeError('Enter a number of servings.').integer('Use a whole number.').min(1, 'Servings must be at least one.').required('Enter the servings.'),
@@ -207,6 +210,7 @@ export default function RecipeForm({ recipe, categories, onSave, onCancel, submi
         <label>Small label <span className="optional-label">OPTIONAL</span><input {...register('tag')} maxLength="32" aria-invalid={Boolean(errors.tag)} aria-describedby={errors.tag ? 'recipe-tag-error' : undefined} placeholder="Weeknight favorite..." /><FieldError id="recipe-tag-error" error={errors.tag} /></label>
       </div>
       <label>Short description<textarea {...register('description')} maxLength="180" rows="2" aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'recipe-description-error' : undefined} placeholder="What makes this one worth cooking?" /><FieldError id="recipe-description-error" error={errors.description} /></label>
+      <label>Recipe tips <span className="optional-label">OPTIONAL</span><textarea {...register('tips')} maxLength="500" rows="3" aria-invalid={Boolean(errors.tips)} aria-describedby={errors.tips ? 'recipe-tips-error' : undefined} placeholder="Add a helpful tip, substitution, or make-ahead note..." /><FieldError id="recipe-tips-error" error={errors.tips} /></label>
       <label>Ingredients <span className="field-hint">One per line. Separate amount and ingredient with |</span><textarea {...register('ingredientsText')} rows="5" aria-invalid={Boolean(errors.ingredientsText)} aria-describedby={errors.ingredientsText ? 'recipe-ingredients-error' : undefined} placeholder={'1 cup | all-purpose flour\n2 | ripe bananas'} /><FieldError id="recipe-ingredients-error" error={errors.ingredientsText} /></label>
       <label>Cooking steps <span className="field-hint">One step per line, in order</span><textarea {...register('instructionsText')} rows="5" aria-invalid={Boolean(errors.instructionsText)} aria-describedby={errors.instructionsText ? 'recipe-instructions-error' : undefined} placeholder={'Preheat the oven to 180°C.\nMix the dry ingredients in a bowl.'} /><FieldError id="recipe-instructions-error" error={errors.instructionsText} /></label>
       <label>Photo URL <span className="optional-label">OPTIONAL</span><span className="input-with-icon"><ImagePlus size={16} /><input {...register('image')} type="url" aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'recipe-image-error' : undefined} placeholder="https://..." /></span><FieldError id="recipe-image-error" error={errors.image} /></label>

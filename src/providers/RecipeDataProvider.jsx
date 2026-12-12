@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { categories as initialCategories, recipes as initialRecipes } from '../data/demoData'
 import RecipeDataContext from '../contexts/RecipeDataContext'
 import { useAdminAuth } from '../hooks/useAdminAuth'
@@ -6,14 +6,49 @@ import { createCategory, deleteCategory as deleteCategoryFromSupabase, fetchCate
 import { deleteRecipe as deleteRecipeFromSupabase, fetchRecipes, saveRecipe as saveRecipeToSupabase } from '../services/recipeService'
 import { isSupabaseConfigured } from '../services/supabase'
 
+const favoriteStorageKey = 'naurahs-kitchen-favorites'
+
+function readStoredFavorites() {
+  try {
+    const storedFavorites = localStorage.getItem(favoriteStorageKey)
+    if (!storedFavorites) return { favorites: [], error: '' }
+
+    const favorites = JSON.parse(storedFavorites)
+    if (!Array.isArray(favorites) || !favorites.every((id) => typeof id === 'string')) {
+      return { favorites: [], error: 'Saved recipes could not be read from this browser.' }
+    }
+
+    return { favorites: [...new Set(favorites)], error: '' }
+  } catch {
+    return { favorites: [], error: 'Saved recipes could not be read from this browser.' }
+  }
+}
+
 export default function RecipeDataProvider({ children }) {
   const { isAdmin, isLoading: authLoading, user } = useAdminAuth()
   const [recipes, setRecipes] = useState(isSupabaseConfigured ? [] : initialRecipes)
   const [categories, setCategories] = useState(isSupabaseConfigured ? [{ id: 'all', name: 'All recipes', icon: '✳' }] : initialCategories)
   const [loadedForSession, setLoadedForSession] = useState(null)
   const [error, setError] = useState('')
+  const [storedFavorites] = useState(readStoredFavorites)
+  const [favorites, setFavorites] = useState(storedFavorites.favorites)
+  const [favoritesError, setFavoritesError] = useState(storedFavorites.error)
   const sessionKey = isAdmin ? user?.id : 'guest'
   const isLoading = isSupabaseConfigured && (authLoading || loadedForSession !== sessionKey)
+
+  const toggleFavorite = useCallback((recipeId) => {
+    const nextFavorites = favorites.includes(recipeId)
+      ? favorites.filter((id) => id !== recipeId)
+      : [...favorites, recipeId]
+
+    setFavorites(nextFavorites)
+    try {
+      localStorage.setItem(favoriteStorageKey, JSON.stringify(nextFavorites))
+      setFavoritesError('')
+    } catch {
+      setFavoritesError('Saved recipes could not be stored in this browser.')
+    }
+  }, [favorites])
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined
@@ -60,6 +95,9 @@ export default function RecipeDataProvider({ children }) {
     () => ({
       recipes,
       categories,
+      favorites,
+      favoritesError,
+      toggleFavorite,
       isLoading,
       error,
       clearError: () => setError(''),
@@ -90,7 +128,7 @@ export default function RecipeDataProvider({ children }) {
         setCategories((items) => items.filter((item) => item.id !== categoryId))
       }),
     }),
-    [recipes, categories, isLoading, error, persistChanges, user],
+    [recipes, categories, favorites, favoritesError, toggleFavorite, isLoading, error, persistChanges, user],
   )
 
   return <RecipeDataContext.Provider value={value}>{children}</RecipeDataContext.Provider>

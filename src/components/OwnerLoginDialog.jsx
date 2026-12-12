@@ -48,12 +48,7 @@ export default function OwnerLoginDialog({ onCancel, onLogin, isConfigured }) {
         </div>
         <div className="owner-preview-note">
           <Sparkles size={18} />
-          <p>
-            <strong>Owner access</strong><br />
-            {isConfigured
-              ? 'Sign in with the owner email and password you created in Supabase.'
-              : 'Add your Supabase project URL and anon key to .env.local before signing in.'}
-          </p>
+          <p><strong>Owner access</strong><br />This sign-in is reserved for the site owner.</p>
         </div>
         <form className="menu-form owner-login-form" onSubmit={handleSubmit}>
           <label htmlFor="owner-email">Email

@@ -10,6 +10,7 @@ function mapRecipe(row) {
     name: row.name,
     category: row.category_id,
     description: row.description,
+    tips: row.tips || '',
     prepTime: row.prep_time,
     cookTime: row.cook_time,
     servings: row.servings,
@@ -30,7 +31,7 @@ function mapRecipe(row) {
 export async function fetchRecipes() {
   const { data, error } = await supabase
     .from('recipes')
-    .select('id, name, category_id, description, prep_time, cook_time, servings, difficulty, tag, image_url, is_published, color, recipe_ingredients(amount, name, sort_order), recipe_steps(instruction, sort_order)')
+    .select('id, name, category_id, description, tips, prep_time, cook_time, servings, difficulty, tag, image_url, is_published, color, recipe_ingredients(amount, name, sort_order), recipe_steps(instruction, sort_order)')
     .order('created_at', { ascending: false })
 
   throwOnError(error)
@@ -43,6 +44,7 @@ export async function saveRecipe(recipeId, recipe) {
     p_category_id: recipe.category,
     p_name: recipe.name,
     p_description: recipe.description,
+    p_tips: recipe.tips || '',
     p_prep_time: recipe.prepTime,
     p_cook_time: recipe.cookTime,
     p_servings: recipe.servings,

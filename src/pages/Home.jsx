@@ -11,16 +11,27 @@ import { useRecipeData } from '../hooks/useRecipeData'
 
 export default function Home() {
   const { isAdmin: isOwner, isConfigured } = useAdminAuth()
-  const { recipes, categories, addRecipe, updateRecipe, deleteRecipe, isLoading, error } = useRecipeData()
+  const {
+    recipes,
+    categories,
+    favorites,
+    favoritesError,
+    toggleFavorite,
+    addRecipe,
+    updateRecipe,
+    deleteRecipe,
+    isLoading,
+    error,
+  } = useRecipeData()
   const [activeCategory, setActiveCategory] = useState('all')
   const [search, setSearch] = useState('')
-  const [favorites, setFavorites] = useState([])
   const [modalRecipe, setModalRecipe] = useState(null)
   const [recipeToDelete, setRecipeToDelete] = useState(null)
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false)
 
   const visibleRecipes = useMemo(() => recipes.filter((recipe) => {
-    const matchesCategory = activeCategory === 'all' || recipe.category === activeCategory
+    const matchesCategory = activeCategory === 'all'
+      || (activeCategory === 'favorites' ? favorites.includes(recipe.id) : recipe.category === activeCategory)
     const searchableText = [
       recipe.name,
       recipe.description,
@@ -28,13 +39,7 @@ export default function Home() {
     ].join(' ').toLowerCase()
     const matchesSearch = searchableText.includes(search.toLowerCase())
     return recipe.available && matchesCategory && matchesSearch
-  }), [recipes, activeCategory, search])
-
-  const toggleFavorite = (recipeId) => {
-    setFavorites((current) =>
-      current.includes(recipeId) ? current.filter((id) => id !== recipeId) : [...current, recipeId],
-    )
-  }
+  }), [recipes, favorites, activeCategory, search])
 
   const saveRecipe = async (recipeData) => {
     const saved = modalRecipe === 'new'
@@ -111,7 +116,11 @@ export default function Home() {
           </div>
         </div>
         <div className="category-filter-row">
-          <CategoryTabs categories={categories} activeCategory={activeCategory} onChange={setActiveCategory} />
+          <CategoryTabs
+            categories={[...categories, { id: 'favorites', name: 'Saved', icon: '♡' }]}
+            activeCategory={activeCategory}
+            onChange={setActiveCategory}
+          />
           <button className="manage-categories-button" type="button" onClick={() => setCategoryManagerOpen(true)}>
             <Tags size={15} /> Manage categories
           </button>
@@ -122,11 +131,12 @@ export default function Home() {
             {isOwner
               ? 'Owner mode: recipe and category changes are saved to Supabase.'
               : isConfigured
-                ? 'Guest preview: try recipe and category edits; your changes are temporary and are not saved to Supabase.'
+                ? 'Guest preview: try recipe and category edits; your changes are temporary and reset when you refresh.'
                 : 'Demo preview: Supabase is not configured yet, so all changes are temporary.'}
           </span>
         </div>
         {error && <p className="data-error" role="alert">{error}</p>}
+        {favoritesError && <p className="data-error" role="alert">{favoritesError}</p>}
         {isLoading ? (
           <div className="empty-menu"><p>Loading recipes…</p></div>
         ) : visibleRecipes.length ? (
@@ -146,8 +156,10 @@ export default function Home() {
         ) : (
           <div className="empty-menu">
             <span>✿</span>
-            <h3>No recipes found just yet</h3>
-            <p>Try a different search or pick another category.</p>
+            <h3>{activeCategory === 'favorites' ? 'No saved recipes yet' : 'No recipes found just yet'}</h3>
+            <p>{activeCategory === 'favorites'
+              ? 'Tap a heart on a recipe to save it in this browser.'
+              : 'Try a different search or pick another category.'}</p>
           </div>
         )}
         <div className="menu-bottom-cta">
