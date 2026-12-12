@@ -25,7 +25,7 @@ function categoryNameSchema(categories, excludedCategoryId) {
 }
 
 export default function CategoryManagerDialog({ onCancel }) {
-  const { categories, recipes, addCategory, updateCategory, deleteCategory } = useRecipeData()
+  const { categories, recipes, addCategory, updateCategory, deleteCategory, error } = useRecipeData()
   const [categoryToEdit, setCategoryToEdit] = useState(null)
   const [categoryToDelete, setCategoryToDelete] = useState(null)
   const editableCategories = categories.filter((category) => category.id !== 'all')
@@ -48,16 +48,17 @@ export default function CategoryManagerDialog({ onCancel }) {
     }
   }, [onCancel])
 
-  const handleSaveCategory = ({ name }) => {
-    if (categoryToEdit) updateCategory(categoryToEdit.id, { name })
-    else addCategory(name)
+  const handleSaveCategory = async ({ name }) => {
+    const saved = categoryToEdit
+      ? await updateCategory(categoryToEdit.id, { name })
+      : await addCategory(name)
+    if (!saved) return
     setCategoryToEdit(null)
     reset({ name: '' })
   }
 
-  const handleDeleteCategory = () => {
-    if (categoryToDelete) deleteCategory(categoryToDelete.id)
-    setCategoryToDelete(null)
+  const handleDeleteCategory = async () => {
+    if (categoryToDelete && await deleteCategory(categoryToDelete.id)) setCategoryToDelete(null)
   }
 
   const startEditing = (category) => {
@@ -81,6 +82,7 @@ export default function CategoryManagerDialog({ onCancel }) {
             </div>
             <button className="modal-close" type="button" onClick={onCancel} aria-label="Close dialog"><X size={19} /></button>
           </div>
+          {error && <p className="data-error" role="alert">{error}</p>}
           <form className="menu-form category-manager-form" noValidate onSubmit={handleSubmit(handleSaveCategory)}>
             <label htmlFor="public-category-name">{categoryToEdit ? `Edit ${categoryToEdit.name}` : 'Add a category'}</label>
             <div className="category-manager-controls">
@@ -122,6 +124,7 @@ export default function CategoryManagerDialog({ onCancel }) {
           title="Delete category?"
           message={`Delete “${categoryToDelete.name}”? This category is empty and will be removed from your filters.`}
           confirmLabel="Delete category"
+          error={error}
           onCancel={() => setCategoryToDelete(null)}
           onConfirm={handleDeleteCategory}
         />

@@ -5,8 +5,18 @@ import OwnerLoginDialog from './OwnerLoginDialog'
 import { useAdminAuth } from '../hooks/useAdminAuth'
 
 export default function Navbar() {
-  const { isAdmin, login, logout } = useAdminAuth()
+  const { isAdmin, login, logout, isLoading, isConfigured } = useAdminAuth()
   const [loginOpen, setLoginOpen] = useState(false)
+  const [authError, setAuthError] = useState('')
+
+  const handleLogout = async () => {
+    setAuthError('')
+    try {
+      await logout()
+    } catch (error) {
+      setAuthError(error.message || 'Unable to sign out.')
+    }
+  }
 
   return (
     <header className="site-header">
@@ -24,23 +34,23 @@ export default function Navbar() {
             className="owner-access-button"
             type="button"
             aria-label={isAdmin ? 'Sign out of owner mode' : 'Owner sign in'}
-            onClick={() => isAdmin ? logout() : setLoginOpen(true)}
+            disabled={isLoading}
+            onClick={() => isAdmin ? handleLogout() : setLoginOpen(true)}
           >
             {isAdmin ? <LogOut size={15} /> : <LockKeyhole size={15} />}
-            <span>{isAdmin ? 'Owner mode · Sign out' : 'Owner sign in'}</span>
+            <span>{isLoading ? 'Checking session…' : isAdmin ? 'Owner mode · Sign out' : 'Owner sign in'}</span>
           </button>
           <a className="header-cta" href="/#recipes">
             Find a recipe <ArrowUpRight size={15} />
           </a>
         </div>
       </div>
+      {authError && <p className="header-auth-error" role="alert">{authError}</p>}
       {loginOpen && (
         <OwnerLoginDialog
+          isConfigured={isConfigured}
           onCancel={() => setLoginOpen(false)}
-          onLogin={() => {
-            login()
-            setLoginOpen(false)
-          }}
+          onLogin={login}
         />
       )}
     </header>

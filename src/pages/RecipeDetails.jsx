@@ -7,17 +7,21 @@ import { formatDuration } from '../theme'
 
 export default function RecipeDetails() {
   const { recipeId } = useParams()
-  const { recipes, categories } = useRecipeData()
+  const { recipes, categories, isLoading, error } = useRecipeData()
   const [checkedIngredients, setCheckedIngredients] = useState([])
   const [saved, setSaved] = useState(false)
   const recipe = recipes.find((item) => item.id === recipeId)
+
+  if (isLoading) {
+    return <section className="detail-not-found section-wrap"><p>Loading recipe…</p></section>
+  }
 
   if (!recipe) {
     return (
       <section className="detail-not-found section-wrap">
         <span className="eyebrow">A PAGE FROM THE RECIPE BOOK IS MISSING</span>
         <h1>This recipe isn't here (yet).</h1>
-        <p>It may have been removed or the link may be a little old.</p>
+        <p>{error || "It may have been removed or the link may be a little old."}</p>
         <Link className="button button-dark" to="/">Back to all recipes <ArrowLeft size={16} /></Link>
       </section>
     )

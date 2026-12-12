@@ -1,8 +1,13 @@
 import { LockKeyhole, Sparkles, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-export default function OwnerLoginDialog({ onCancel, onLogin }) {
+export default function OwnerLoginDialog({ onCancel, onLogin, isConfigured }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     const handleKeyDown = (event) => {
@@ -17,6 +22,20 @@ export default function OwnerLoginDialog({ onCancel, onLogin }) {
     }
   }, [onCancel])
 
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setError('')
+    setIsSubmitting(true)
+    try {
+      await onLogin({ email, password })
+      onCancel()
+    } catch (loginError) {
+      setError(loginError.message || 'Unable to sign in. Check your email and password.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel() }}>
       <section className="edit-modal owner-login-modal" role="dialog" aria-modal="true" aria-labelledby="owner-login-title">
@@ -29,11 +48,25 @@ export default function OwnerLoginDialog({ onCancel, onLogin }) {
         </div>
         <div className="owner-preview-note">
           <Sparkles size={18} />
-          <p><strong>Frontend preview</strong><br />Sign-in is simulated. Supabase is not connected, so owner changes are temporary too.</p>
+          <p>
+            <strong>Owner access</strong><br />
+            {isConfigured
+              ? 'Sign in with the owner email and password you created in Supabase.'
+              : 'Add your Supabase project URL and anon key to .env.local before signing in.'}
+          </p>
         </div>
-        <button className="button button-dark owner-login-submit" type="button" onClick={onLogin}>
-          <LockKeyhole size={16} /> Enter owner preview
-        </button>
+        <form className="menu-form owner-login-form" onSubmit={handleSubmit}>
+          <label htmlFor="owner-email">Email
+            <input id="owner-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label htmlFor="owner-password">Password
+            <input id="owner-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+          </label>
+          {error && <p className="data-error" role="alert">{error}</p>}
+          <button className="button button-dark owner-login-submit" type="submit" disabled={!isConfigured || isSubmitting}>
+            <LockKeyhole size={16} /> {isSubmitting ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
       </section>
     </div>,
     document.body,

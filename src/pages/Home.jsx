@@ -10,8 +10,8 @@ import { useAdminAuth } from '../hooks/useAdminAuth'
 import { useRecipeData } from '../hooks/useRecipeData'
 
 export default function Home() {
-  const { isAdmin: isOwner } = useAdminAuth()
-  const { recipes, categories, addRecipe, updateRecipe, deleteRecipe } = useRecipeData()
+  const { isAdmin: isOwner, isConfigured } = useAdminAuth()
+  const { recipes, categories, addRecipe, updateRecipe, deleteRecipe, isLoading, error } = useRecipeData()
   const [activeCategory, setActiveCategory] = useState('all')
   const [search, setSearch] = useState('')
   const [favorites, setFavorites] = useState([])
@@ -36,15 +36,15 @@ export default function Home() {
     )
   }
 
-  const saveRecipe = (recipeData) => {
-    if (modalRecipe === 'new') addRecipe(recipeData)
-    else updateRecipe(modalRecipe.id, recipeData)
-    setModalRecipe(null)
+  const saveRecipe = async (recipeData) => {
+    const saved = modalRecipe === 'new'
+      ? await addRecipe(recipeData)
+      : await updateRecipe(modalRecipe.id, recipeData)
+    if (saved) setModalRecipe(null)
   }
 
-  const confirmDeleteRecipe = () => {
-    if (recipeToDelete) deleteRecipe(recipeToDelete.id)
-    setRecipeToDelete(null)
+  const confirmDeleteRecipe = async () => {
+    if (recipeToDelete && await deleteRecipe(recipeToDelete.id)) setRecipeToDelete(null)
   }
 
   return (
@@ -120,11 +120,16 @@ export default function Home() {
           <Sparkles size={15} />
           <span>
             {isOwner
-              ? 'Owner preview: Supabase is not connected yet, so your changes are temporary.'
-              : 'Guest preview: try recipe and category edits; changes are temporary and not saved to Supabase.'}
+              ? 'Owner mode: recipe and category changes are saved to Supabase.'
+              : isConfigured
+                ? 'Guest preview: try recipe and category edits; your changes are temporary and are not saved to Supabase.'
+                : 'Demo preview: Supabase is not configured yet, so all changes are temporary.'}
           </span>
         </div>
-        {visibleRecipes.length ? (
+        {error && <p className="data-error" role="alert">{error}</p>}
+        {isLoading ? (
+          <div className="empty-menu"><p>Loading recipes…</p></div>
+        ) : visibleRecipes.length ? (
           <div className="menu-grid">
             {visibleRecipes.map((recipe, index) => (
               <div className="menu-card-enter" style={{ '--card-index': index }} key={recipe.id}>
@@ -162,6 +167,7 @@ export default function Home() {
           categories={categories}
           onSave={saveRecipe}
           onCancel={() => setModalRecipe(null)}
+          error={error}
         />
       )}
       {recipeToDelete && (
@@ -169,6 +175,7 @@ export default function Home() {
           title="Delete recipe?"
           message={`Delete “${recipeToDelete.name}” from the recipe collection? This cannot be undone in this preview.`}
           confirmLabel="Delete recipe"
+          error={error}
           onCancel={() => setRecipeToDelete(null)}
           onConfirm={confirmDeleteRecipe}
         />

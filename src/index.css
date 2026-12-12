@@ -148,6 +148,15 @@ img { display: block; max-width: 100%; }
 .recipe-card-actions button:hover { color: #745a7b; border-color: #d7c8dc; background: #f7f2f8; }
 .recipe-card-actions .recipe-card-delete:hover { color: #b45c74; border-color: #efd1da; background: #fff5f7; }
 .owner-login-modal { width: min(440px, calc(100vw - 40px)); }
+.owner-login-form { gap: 13px; }
+.owner-login-form label { display: flex; flex-direction: column; gap: 6px; color: #5f5665; font-size: 12px; font-weight: 600; }
+.owner-login-form input { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #eae5eb; border-radius: 4px; outline: 0; color: var(--ink); background: white; font-size: 13px; }
+.owner-login-form input:focus { border-color: #c5b0cd; box-shadow: 0 0 0 3px rgba(197,176,205,.14); }
+.owner-login-form .owner-login-submit { margin-top: 3px; }
+.data-error { margin: 12px 0; padding: 10px 12px; border: 1px solid #efcdd4; border-radius: 4px; color: #994457; background: #fff5f7; font-size: 12px; line-height: 1.5; }
+.recipe-save-error { margin: 14px 0 0; }
+.header-auth-error { position: absolute; top: 100%; right: max(20px, calc((100% - 1190px) / 2)); z-index: 8; max-width: min(380px, calc(100vw - 40px)); padding: 10px 12px; border: 1px solid #efcdd4; border-radius: 4px; color: #994457; background: #fff5f7; font-size: 12px; box-shadow: 0 8px 20px rgba(55,40,52,.1); }
+.owner-access-button:disabled { cursor: wait; opacity: .7; }
 .owner-preview-note { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0; padding: 13px; border: 1px solid #efe7f1; border-radius: 5px; color: #796c80; background: linear-gradient(100deg,#fcf6f8,#f8f5fb); }
 .owner-preview-note svg { flex: 0 0 auto; margin-top: 2px; color: #a77f9c; }
 .owner-preview-note p { margin: 0; font-size: 12px; line-height: 1.6; }

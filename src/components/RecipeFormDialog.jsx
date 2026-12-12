@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import RecipeForm from './admin/RecipeForm'
 
-export default function RecipeFormDialog({ recipe, categories, onSave, onCancel }) {
+export default function RecipeFormDialog({ recipe, categories, onSave, onCancel, error }) {
   const isNew = recipe === 'new'
 
   useEffect(() => {
@@ -30,6 +30,7 @@ export default function RecipeFormDialog({ recipe, categories, onSave, onCancel 
           </div>
           <button className="modal-close" type="button" onClick={onCancel} aria-label="Close dialog"><X size={19} /></button>
         </div>
+        {error && <p className="data-error recipe-save-error" role="alert">{error}</p>}
         <RecipeForm
           recipe={isNew ? null : recipe}
           categories={categories}
