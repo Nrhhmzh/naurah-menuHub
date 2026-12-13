@@ -11,6 +11,7 @@ The interface uses a soft pastel pink and purple palette, responsive layouts, br
 ## Features
 
 - Browse, search, and filter published recipes by category
+- Switch between light and dark themes; the preference is saved in the browser
 - View full recipe details, ingredients, cooking steps, and tips
 - Save favorites in the current browser and filter to saved recipes
 - Add, edit, and delete recipes and categories

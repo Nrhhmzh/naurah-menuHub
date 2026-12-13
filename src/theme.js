@@ -10,6 +10,17 @@ const theme = {
     line: '#eeeaf0',
     green: '#6f9c82',
   },
+  darkColors: {
+    ink: '#f4edf5',
+    muted: '#b8afbf',
+    paper: '#1d1a22',
+    blush: '#49313d',
+    pink: '#d99ab5',
+    lilac: '#373042',
+    purple: '#b5a2d8',
+    line: '#403946',
+    green: '#8fbea0',
+  },
   fonts: {
     body: "'DM Sans', sans-serif",
     display: "'DM Serif Display', Georgia, serif",

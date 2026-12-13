@@ -30,15 +30,21 @@ const blankRecipe = {
 const selectStyles = {
   control: (base, state) => ({
     ...base,
+    height: 42,
     minHeight: 42,
-    borderColor: state.isFocused ? '#c5b0cd' : '#eae5eb',
+    boxSizing: 'border-box',
+    borderColor: state.isFocused ? '#c5b0cd' : 'var(--border)',
     borderRadius: 5,
     boxShadow: state.isFocused ? '0 0 0 3px rgba(197,176,205,.14)' : 'none',
+    color: 'var(--ink)',
+    backgroundColor: 'var(--surface)',
     fontSize: 13,
     '&:hover': { borderColor: '#c5b0cd' },
   }),
-  valueContainer: (base) => ({ ...base, padding: '0 11px' }),
-  placeholder: (base) => ({ ...base, color: '#9a929e' }),
+  valueContainer: (base) => ({ ...base, height: 40, minHeight: 0, padding: '0 11px' }),
+  indicatorsContainer: (base) => ({ ...base, height: 40 }),
+  input: (base) => ({ ...base, margin: 0, padding: 0 }),
+  placeholder: (base) => ({ ...base, color: 'var(--text-soft)' }),
   indicatorSeparator: (base) => ({ ...base, backgroundColor: '#eee8ef' }),
   dropdownIndicator: (base) => ({ ...base, color: '#887891', padding: 8 }),
   menu: (base) => ({
@@ -46,9 +52,10 @@ const selectStyles = {
     zIndex: 20,
     marginTop: 5,
     padding: 5,
-    border: '1px solid #eee8ef',
+    border: '1px solid var(--border)',
     borderRadius: 7,
     boxShadow: '0 12px 30px rgba(47,37,52,.14)',
+    backgroundColor: 'var(--surface-raised, #fff)',
     overflow: 'hidden',
   }),
   menuPortal: (base) => ({ ...base, zIndex: 20 }),
@@ -56,8 +63,12 @@ const selectStyles = {
     ...base,
     margin: '2px 0',
     borderRadius: 5,
-    backgroundColor: state.isSelected ? '#f0e8f4' : state.isFocused ? '#fcf2f6' : '#fff',
-    color: '#423b48',
+    backgroundColor: state.isSelected
+      ? 'var(--purple-soft, #e8e1f6)'
+      : state.isFocused
+        ? 'var(--surface-soft, #faf8fa)'
+        : 'var(--surface, #fff)',
+    color: 'var(--ink)',
     cursor: 'pointer',
     fontSize: 13,
     padding: '10px 11px',

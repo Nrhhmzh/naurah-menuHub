@@ -2,10 +2,10 @@ import { Heart } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 
-export default function PublicLayout() {
+export default function PublicLayout({ themeMode, onToggleTheme }) {
   return (
     <div className="public-site">
-      <Navbar />
+      <Navbar themeMode={themeMode} onToggleTheme={onToggleTheme} />
       <main><Outlet /></main>
       <footer className="site-footer" id="about">
         <div className="footer-main">

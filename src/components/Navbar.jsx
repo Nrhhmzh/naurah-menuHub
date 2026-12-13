@@ -1,10 +1,10 @@
-import { ArrowUpRight, Flower2, LogOut, LockKeyhole } from 'lucide-react'
+import { Flower2, LogOut, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import OwnerLoginDialog from './OwnerLoginDialog'
 import { useAdminAuth } from '../hooks/useAdminAuth'
 
-export default function Navbar() {
+export default function Navbar({ themeMode, onToggleTheme }) {
   const { isAdmin, login, logout, isLoading, isConfigured } = useAdminAuth()
   const [loginOpen, setLoginOpen] = useState(false)
   const [authError, setAuthError] = useState('')
@@ -27,6 +27,16 @@ export default function Navbar() {
         </Link>
         <div className="header-actions">
           <button
+            className="theme-toggle-button"
+            type="button"
+            aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={themeMode === 'dark'}
+            onClick={onToggleTheme}
+          >
+            {themeMode === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            <span>{themeMode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+          </button>
+          <button
             className="owner-access-button"
             type="button"
             aria-label={isAdmin ? 'Sign out of owner mode' : 'Owner sign in'}
@@ -36,9 +46,6 @@ export default function Navbar() {
             {isAdmin ? <LogOut size={15} /> : <LockKeyhole size={15} />}
             <span>{isLoading ? 'Checking session…' : isAdmin ? 'Owner mode · Sign out' : 'Owner sign in'}</span>
           </button>
-          <a className="header-cta" href="/#recipes">
-            Find a recipe <ArrowUpRight size={15} />
-          </a>
         </div>
       </div>
       {authError && <p className="header-auth-error" role="alert">{authError}</p>}
