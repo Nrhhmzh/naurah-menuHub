@@ -130,7 +130,7 @@ export default function RecipeDataProvider({ children }) {
       addCategory: (name) => runMutation(async () => {
         const category = persistChanges
           ? await createCategory(user.id, name)
-          : { id: `category-${crypto.randomUUID()}`, name, icon: '✿' }
+          : { id: `category-${crypto.randomUUID()}`, name, icon: '🍳' }
         setCategories((items) => [...items, category])
       }),
       updateCategory: (categoryId, updates) => runMutation(async () => {

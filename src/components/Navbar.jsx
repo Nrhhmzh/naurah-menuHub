@@ -1,4 +1,4 @@
-import { Flower2, LogOut, LockKeyhole, Moon, Sun } from 'lucide-react'
+import { CookingPot, LogOut, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import OwnerLoginDialog from './OwnerLoginDialog'
@@ -22,7 +22,7 @@ export default function Navbar({ themeMode, onToggleTheme }) {
     <header className="site-header">
       <div className="site-header-inner">
         <Link className="brand" to="/" aria-label="Naurah's Kitchen home">
-          <span className="brand-mark"><Flower2 size={21} strokeWidth={1.7} /></span>
+          <span className="brand-mark"><CookingPot size={21} strokeWidth={1.7} /></span>
           <span className="brand-name">naurah's<span> kitchen</span></span>
         </Link>
         <div className="header-actions">

@@ -11,13 +11,16 @@ export async function fetchCategories() {
     .order('created_at', { ascending: true })
 
   throwOnError(error)
-  return data
+  return data.map((category) => ({
+    ...category,
+    icon: category.icon === '✿' ? '🍳' : category.icon,
+  }))
 }
 
 export async function createCategory(ownerId, name) {
   const { data, error } = await supabase
     .from('categories')
-    .insert({ owner_id: ownerId, name, icon: '✿' })
+    .insert({ owner_id: ownerId, name, icon: '🍳' })
     .select('id, name, icon')
     .single()
 

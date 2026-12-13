@@ -17,7 +17,7 @@ export default function MenuDataProvider({ children }) {
       addCategory: (name) =>
         setCategories((items) => [
           ...items,
-          { id: `category-${crypto.randomUUID()}`, name, icon: '✿' },
+          { id: `category-${crypto.randomUUID()}`, name, icon: '🍳' },
         ]),
       deleteCategory: (categoryId) =>
         setCategories((items) => items.filter((item) => item.id !== categoryId)),

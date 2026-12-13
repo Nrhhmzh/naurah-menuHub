@@ -2,7 +2,7 @@ create table public.categories (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) > 0),
-  icon text not null default '✿',
+  icon text not null default '🍳',
   created_at timestamptz not null default pg_catalog.now(),
   constraint categories_id_owner_id_key unique (id, owner_id)
 );

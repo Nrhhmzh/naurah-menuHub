@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, CookingPot, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useForm } from 'react-hook-form'
 import { createPortal } from 'react-dom'
@@ -91,7 +91,7 @@ export default function CategoryManagement() {
         <div><span className="eyebrow">KEEP YOUR RECIPES ORGANIZED</span><h1>Recipe <em>categories</em></h1><p>Make it easy to find just the right thing to cook.</p></div>
       </div>
       <section className="admin-panel category-create-panel">
-        <div className="category-create-copy"><span className="category-create-icon">✿</span><div><h2>Add a category</h2><p>Give a collection of recipes a home.</p></div></div>
+        <div className="category-create-copy"><span className="category-create-icon"><CookingPot size={18} /></span><div><h2>Add a category</h2><p>Give a collection of recipes a home.</p></div></div>
         <form className="category-create-form" noValidate onSubmit={handleSubmit(handleAddCategory)}>
           <label htmlFor="category-name">Category name</label>
           <div className="category-create-controls">

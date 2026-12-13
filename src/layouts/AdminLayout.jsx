@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Flower2, LogOut, PanelsTopLeft } from 'lucide-react'
+import { ArrowUpRight, BookOpen, CookingPot, LogOut, PanelsTopLeft } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Breadcrumb from '../components/Breadcrumb'
 import { useAdminAuth } from '../hooks/useAdminAuth'
@@ -26,7 +26,7 @@ export default function AdminLayout() {
     <div className="admin-app">
       <aside className="admin-sidebar">
         <NavLink className="admin-brand" to="/admin/recipes">
-          <span className="brand-mark"><Flower2 size={20} /></span>
+          <span className="brand-mark"><CookingPot size={20} /></span>
           <span>naurah's<span> kitchen</span><small>RECIPE STUDIO</small></span>
         </NavLink>
         <div className="sidebar-label">MY RECIPE STUDIO</div>

@@ -43,7 +43,7 @@ export default function RecipeDetails() {
       <div className="recipe-detail-hero">
         <div className={`recipe-detail-image ${recipe.color || 'rose'}`}>
           <img src={recipe.image} alt={recipe.name} />
-          {recipe.tag && <span className="detail-image-caption">✿ &nbsp;{recipe.tag}</span>}
+          {recipe.tag && <span className="detail-image-caption"><CookingPot size={13} />{recipe.tag}</span>}
         </div>
         <div className="recipe-detail-copy">
           <span className="eyebrow">{category?.name || 'FROM MY RECIPE BOX'}</span>
@@ -94,7 +94,7 @@ export default function RecipeDetails() {
           </ul>
           {recipe.tips?.trim() && (
             <div className="recipe-note">
-              <span>✿</span>
+              <CookingPot size={16} />
               <p><strong>A little tip:</strong> {recipe.tips}</p>
             </div>
           )}

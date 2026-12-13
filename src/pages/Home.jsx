@@ -1,4 +1,4 @@
-import { ArrowDown, BookOpen, Plus, Search, Sparkles, Tags } from 'lucide-react'
+import { ArrowDown, BookOpen, CookingPot, Plus, Search, Sparkles, Tags } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Breadcrumb from '../components/Breadcrumb'
 import CategoryManagerDialog from '../components/CategoryManagerDialog'
@@ -69,7 +69,7 @@ export default function Home() {
               <span className="hero-hours"><BookOpen size={15} /> <strong>{recipes.length}</strong> recipes and counting</span>
             </div>
             <div className="hero-footnote">
-              <span className="tiny-flower">✿</span>
+              <CookingPot className="tiny-kitchen-icon" size={15} />
               Written from my kitchen, made for yours.
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function Home() {
                 alt="A colorful homemade meal with fresh ingredients"
               />
             </div>
-            <div className="hero-sticker"><span>made with love</span><strong>from my<br />kitchen</strong><i>✿</i></div>
+            <div className="hero-sticker"><span>made with love</span><strong>from my<br />kitchen</strong><CookingPot size={14} /></div>
             <div className="hero-caption"><Sparkles size={14} /> A little joy, one recipe at a time</div>
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="empty-menu">
-            <span>✿</span>
+            <CookingPot size={27} />
             <h3>{activeCategory === 'favorites' ? 'No saved recipes yet' : 'No recipes found just yet'}</h3>
             <p>{activeCategory === 'favorites'
               ? 'Tap a heart on a recipe to save it in this browser.'
@@ -167,7 +167,7 @@ export default function Home() {
       </section>
 
       <section className="quote-strip">
-        <span className="quote-flower">✿</span>
+        <CookingPot className="quote-kitchen-icon" size={20} />
         <p>“The best recipes are the ones you make your own.”</p>
         <span className="quote-byline">FROM MY KITCHEN TO YOURS</span>
       </section>

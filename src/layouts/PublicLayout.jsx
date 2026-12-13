@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import { CookingPot, Heart } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 
@@ -11,7 +11,7 @@ export default function PublicLayout({ themeMode, onToggleTheme }) {
         <div className="footer-main">
           <div className="footer-brand">
             <Link className="brand" to="/">
-              <span className="brand-mark"><span>✿</span></span>
+              <span className="brand-mark"><CookingPot size={21} strokeWidth={1.7} /></span>
               <span className="brand-name">naurah's<span> kitchen</span></span>
             </Link>
             <p>A personal collection of recipes<br />made with love and shared with you.</p>
