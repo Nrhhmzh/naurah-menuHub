@@ -4,17 +4,18 @@ import { useRecipeData } from '../../hooks/useRecipeData'
 
 export default function RecipeEditorPage() {
   const { recipeId } = useParams()
-  const { recipes, categories, addRecipe, updateRecipe } = useRecipeData()
+  const { recipes, categories, addRecipe, updateRecipe, error } = useRecipeData()
   const navigate = useNavigate()
   const recipe = recipeId ? recipes.find((item) => item.id === recipeId) : null
   const isEditing = Boolean(recipeId)
 
   if (isEditing && !recipe) return <Navigate to="/admin/recipes" replace />
 
-  const handleSave = (recipeData) => {
-    if (recipe) updateRecipe(recipe.id, recipeData)
-    else addRecipe(recipeData)
-    navigate('/admin/recipes', { replace: true })
+  const handleSave = async (recipeData) => {
+    const saved = recipe
+      ? await updateRecipe(recipe.id, recipeData)
+      : await addRecipe(recipeData)
+    if (saved) navigate('/admin/recipes', { replace: true })
   }
 
   return (
@@ -27,6 +28,7 @@ export default function RecipeEditorPage() {
         </div>
       </div>
       <section className="admin-panel recipe-editor-page-panel">
+        {error && <p className="data-error" role="alert">{error}</p>}
         <RecipeForm
           key={recipe?.id || 'new-recipe'}
           recipe={recipe}

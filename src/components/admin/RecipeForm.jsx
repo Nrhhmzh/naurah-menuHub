@@ -1,10 +1,13 @@
-import { BookOpen, ImagePlus } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Controller, useForm } from 'react-hook-form'
+import { useEffect, useState } from 'react'
 import Select from 'react-select'
 import * as yup from 'yup'
 
 const fallbackImage = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=85'
+const maxImageSize = 5 * 1024 * 1024
+const supportedImageTypes = ['image/jpeg', 'image/png', 'image/webp']
 
 const blankRecipe = {
   name: '',
@@ -17,6 +20,7 @@ const blankRecipe = {
   difficulty: 'Easy',
   tag: '',
   image: '',
+  imageFile: null,
   available: true,
   color: 'rose',
   ingredientsText: '',
@@ -104,10 +108,15 @@ function createRecipeSchema(categories) {
     servings: yup.number().typeError('Enter a number of servings.').integer('Use a whole number.').min(1, 'Servings must be at least one.').required('Enter the servings.'),
     difficulty: yup.string().oneOf(['Easy', 'Intermediate', 'Project recipe'], 'Choose a difficulty.').required('Choose a difficulty.'),
     tag: yup.string().trim().max(32, 'Use 32 characters or fewer.'),
-    image: yup.string()
-      .transform((value) => typeof value === 'string' ? value.trim() || undefined : value)
-      .url('Enter a valid photo URL.')
-      .notRequired(),
+    image: yup.string().default(''),
+    imageFile: yup.mixed()
+      .nullable()
+      .test('image-type', 'Choose a JPG, PNG, or WEBP image.', (files) => (
+        !files?.[0] || supportedImageTypes.includes(files[0].type)
+      ))
+      .test('image-size', 'Choose an image smaller than 5 MB.', (files) => (
+        !files?.[0] || files[0].size <= maxImageSize
+      )),
     available: yup.boolean().required(),
     color: yup.string().required(),
     ingredientsText: yup.string().test(
@@ -131,6 +140,7 @@ function FieldError({ id, error }) {
 }
 
 export default function RecipeForm({ recipe, categories, onSave, onCancel, submitLabel }) {
+  const [imagePreview, setImagePreview] = useState('')
   const categoryOptions = categories
     .filter((item) => item.id !== 'all')
     .map((item) => ({ value: item.id, label: item.name }))
@@ -141,14 +151,27 @@ export default function RecipeForm({ recipe, categories, onSave, onCancel, submi
     resolver: yupResolver(createRecipeSchema(categories)),
   })
 
+  const imageFileField = register('imageFile')
+
+  useEffect(() => () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+  }, [imagePreview])
+
   const handleValidSubmit = (values) => {
-    const { ingredientsText, instructionsText, ...recipeValues } = values
+    const { ingredientsText, instructionsText, imageFile, ...recipeValues } = values
     onSave({
       ...recipeValues,
       image: recipeValues.image || fallbackImage,
+      imageFile: imageFile?.[0] || null,
       ingredients: parseIngredients(ingredientsText),
       instructions: parseInstructions(instructionsText),
     })
+  }
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0]
+    setImagePreview(file ? URL.createObjectURL(file) : '')
+    imageFileField.onChange(event)
   }
 
   return (
@@ -213,7 +236,7 @@ export default function RecipeForm({ recipe, categories, onSave, onCancel, submi
       <label>Recipe tips <span className="optional-label">OPTIONAL</span><textarea {...register('tips')} maxLength="500" rows="3" aria-invalid={Boolean(errors.tips)} aria-describedby={errors.tips ? 'recipe-tips-error' : undefined} placeholder="Add a helpful tip, substitution, or make-ahead note..." /><FieldError id="recipe-tips-error" error={errors.tips} /></label>
       <label>Ingredients <span className="field-hint">One per line. Separate amount and ingredient with |</span><textarea {...register('ingredientsText')} rows="5" aria-invalid={Boolean(errors.ingredientsText)} aria-describedby={errors.ingredientsText ? 'recipe-ingredients-error' : undefined} placeholder={'1 cup | all-purpose flour\n2 | ripe bananas'} /><FieldError id="recipe-ingredients-error" error={errors.ingredientsText} /></label>
       <label>Cooking steps <span className="field-hint">One step per line, in order</span><textarea {...register('instructionsText')} rows="5" aria-invalid={Boolean(errors.instructionsText)} aria-describedby={errors.instructionsText ? 'recipe-instructions-error' : undefined} placeholder={'Preheat the oven to 180°C.\nMix the dry ingredients in a bowl.'} /><FieldError id="recipe-instructions-error" error={errors.instructionsText} /></label>
-      <label>Photo URL <span className="optional-label">OPTIONAL</span><span className="input-with-icon"><ImagePlus size={16} /><input {...register('image')} type="url" aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'recipe-image-error' : undefined} placeholder="https://..." /></span><FieldError id="recipe-image-error" error={errors.image} /></label>
+      <label>Recipe photo <span className="optional-label">OPTIONAL</span><input {...imageFileField} type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleImageChange} aria-invalid={Boolean(errors.imageFile)} aria-describedby={errors.imageFile ? 'recipe-image-error' : 'recipe-image-hint'} /><span className="field-hint" id="recipe-image-hint">Choose a JPG, PNG, or WEBP image, up to 5 MB.</span>{(imagePreview || recipe?.image) && <img className="recipe-image-preview" src={imagePreview || recipe.image} alt="Recipe photo preview" />}<FieldError id="recipe-image-error" error={errors.imageFile} /></label>
       <div className="modal-actions"><button className="button button-soft" type="button" onClick={onCancel}>Cancel</button><button className="button button-dark" type="submit" disabled={isSubmitting}>{submitLabel} <BookOpen size={15} /></button></div>
     </form>
   )

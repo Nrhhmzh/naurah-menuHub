@@ -3,7 +3,7 @@ import { categories as initialCategories, recipes as initialRecipes } from '../d
 import RecipeDataContext from '../contexts/RecipeDataContext'
 import { useAdminAuth } from '../hooks/useAdminAuth'
 import { createCategory, deleteCategory as deleteCategoryFromSupabase, fetchCategories, updateCategoryRecord } from '../services/categoryService'
-import { deleteRecipe as deleteRecipeFromSupabase, fetchRecipes, saveRecipe as saveRecipeToSupabase } from '../services/recipeService'
+import { deleteRecipe as deleteRecipeFromSupabase, fetchRecipes, saveRecipe as saveRecipeToSupabase, uploadRecipeImage } from '../services/recipeService'
 import { isSupabaseConfigured } from '../services/supabase'
 
 const favoriteStorageKey = 'naurahs-kitchen-favorites'
@@ -91,6 +91,18 @@ export default function RecipeDataProvider({ children }) {
 
   const persistChanges = isSupabaseConfigured && isAdmin
 
+  const prepareRecipe = useCallback(async (recipe) => {
+    const { imageFile, ...recipeData } = recipe
+    if (!imageFile) return recipeData
+
+    return {
+      ...recipeData,
+      image: persistChanges
+        ? await uploadRecipeImage(imageFile, user?.id)
+        : URL.createObjectURL(imageFile),
+    }
+  }, [persistChanges, user])
+
   const value = useMemo(
     () => ({
       recipes,
@@ -102,12 +114,14 @@ export default function RecipeDataProvider({ children }) {
       error,
       clearError: () => setError(''),
       addRecipe: (recipe) => runMutation(async () => {
-        const recipeId = persistChanges ? await saveRecipeToSupabase(null, recipe) : crypto.randomUUID()
-        setRecipes((items) => [{ ...recipe, id: recipeId }, ...items])
+        const recipeData = await prepareRecipe(recipe)
+        const recipeId = persistChanges ? await saveRecipeToSupabase(null, recipeData) : crypto.randomUUID()
+        setRecipes((items) => [{ ...recipeData, id: recipeId }, ...items])
       }),
       updateRecipe: (recipeId, updates) => runMutation(async () => {
-        if (persistChanges) await saveRecipeToSupabase(recipeId, updates)
-        setRecipes((items) => items.map((item) => (item.id === recipeId ? { ...item, ...updates } : item)))
+        const recipeData = await prepareRecipe(updates)
+        if (persistChanges) await saveRecipeToSupabase(recipeId, recipeData)
+        setRecipes((items) => items.map((item) => (item.id === recipeId ? { ...item, ...recipeData } : item)))
       }),
       deleteRecipe: (recipeId) => runMutation(async () => {
         if (persistChanges) await deleteRecipeFromSupabase(recipeId)
@@ -128,7 +142,7 @@ export default function RecipeDataProvider({ children }) {
         setCategories((items) => items.filter((item) => item.id !== categoryId))
       }),
     }),
-    [recipes, categories, favorites, favoritesError, toggleFavorite, isLoading, error, persistChanges, user],
+    [recipes, categories, favorites, favoritesError, toggleFavorite, isLoading, error, persistChanges, prepareRecipe, user],
   )
 
   return <RecipeDataContext.Provider value={value}>{children}</RecipeDataContext.Provider>

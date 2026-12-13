@@ -1,4 +1,4 @@
-import { Camera, Heart } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 
@@ -21,9 +21,6 @@ export default function PublicLayout() {
             <p><Heart size={15} /> Home cooking, made to be shared</p>
             <p>New recipes added along the way</p>
           </div>
-          <a className="social-link" href="https://instagram.com" aria-label="Instagram">
-            <Camera size={18} />
-          </a>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Naurah's Kitchen. Made with a little love.</span>

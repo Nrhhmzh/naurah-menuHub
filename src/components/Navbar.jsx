@@ -25,10 +25,6 @@ export default function Navbar() {
           <span className="brand-mark"><Flower2 size={21} strokeWidth={1.7} /></span>
           <span className="brand-name">naurah's<span> kitchen</span></span>
         </Link>
-        <nav className="public-nav" aria-label="Main navigation">
-          <a href="/#recipes">Recipes</a>
-          <a href="/#about">About me</a>
-        </nav>
         <div className="header-actions">
           <button
             className="owner-access-button"

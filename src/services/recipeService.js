@@ -1,7 +1,34 @@
 import { supabase } from './supabase'
 
+const recipeImagesBucket = 'recipe-images'
+const imageExtensions = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+const maxImageSize = 5 * 1024 * 1024
+
 function throwOnError(error) {
   if (error) throw error
+}
+
+export async function uploadRecipeImage(file, ownerId) {
+  const extension = imageExtensions[file.type]
+  if (!extension) throw new Error('Choose a JPG, PNG, or WEBP image.')
+  if (file.size > maxImageSize) throw new Error('Choose an image smaller than 5 MB.')
+  if (!ownerId) throw new Error('Sign in before uploading a recipe image.')
+
+  const path = `${ownerId}/${crypto.randomUUID()}.${extension}`
+  const { data, error } = await supabase.storage
+    .from(recipeImagesBucket)
+    .upload(path, file, {
+      cacheControl: '3600',
+      contentType: file.type,
+      upsert: false,
+    })
+
+  throwOnError(error)
+  return supabase.storage.from(recipeImagesBucket).getPublicUrl(data.path).data.publicUrl
 }
 
 function mapRecipe(row) {

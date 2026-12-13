@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, BookOpen, Plus, Search, Sparkles, Tags } from 'lucide-react'
+import { ArrowDown, BookOpen, Plus, Search, Sparkles, Tags } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Breadcrumb from '../components/Breadcrumb'
 import CategoryManagerDialog from '../components/CategoryManagerDialog'
@@ -110,9 +110,14 @@ export default function Home() {
               />
               <kbd>⌘ K</kbd>
             </label>
-            <button className="button button-dark public-add-button" type="button" onClick={() => setModalRecipe('new')}>
-              <Plus size={16} /> Add a recipe
-            </button>
+            <div className="menu-action-buttons">
+              <button className="button button-dark public-add-button" type="button" onClick={() => setModalRecipe('new')}>
+                <Plus size={16} /> Add a recipe
+              </button>
+              <button className="manage-categories-button" type="button" onClick={() => setCategoryManagerOpen(true)}>
+                <Tags size={15} /> Manage categories
+              </button>
+            </div>
           </div>
         </div>
         <div className="category-filter-row">
@@ -121,18 +126,15 @@ export default function Home() {
             activeCategory={activeCategory}
             onChange={setActiveCategory}
           />
-          <button className="manage-categories-button" type="button" onClick={() => setCategoryManagerOpen(true)}>
-            <Tags size={15} /> Manage categories
-          </button>
         </div>
         <div className="public-edit-notice" role="note">
           <Sparkles size={15} />
           <span>
             {isOwner
-              ? 'Owner mode: recipe and category changes are saved to Supabase.'
+              ? 'Owner mode: your changes are saved.'
               : isConfigured
-                ? 'Guest preview: try recipe and category edits; your changes are temporary and reset when you refresh.'
-                : 'Demo preview: Supabase is not configured yet, so all changes are temporary.'}
+                ? 'Guest preview: changes reset when you refresh.'
+                : 'Demo preview: changes are temporary and reset when you refresh.'}
           </span>
         </div>
         {error && <p className="data-error" role="alert">{error}</p>}
@@ -162,10 +164,6 @@ export default function Home() {
               : 'Try a different search or pick another category.'}</p>
           </div>
         )}
-        <div className="menu-bottom-cta">
-          <span>Every recipe is a little story from my kitchen.</span>
-          <a href="#about">A little about me <ArrowUpRight size={15} /></a>
-        </div>
       </section>
 
       <section className="quote-strip">

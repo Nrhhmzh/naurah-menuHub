@@ -7,7 +7,7 @@ import { useRecipeData } from '../../hooks/useRecipeData'
 import { formatDuration } from '../../theme'
 
 export default function RecipeManagement() {
-  const { recipes, categories, addRecipe, updateRecipe, deleteRecipe } = useRecipeData()
+  const { recipes, categories, addRecipe, updateRecipe, deleteRecipe, error } = useRecipeData()
   const [query, setQuery] = useState('')
   const [modalRecipe, setModalRecipe] = useState(null)
   const [recipeToDelete, setRecipeToDelete] = useState(null)
@@ -34,10 +34,11 @@ export default function RecipeManagement() {
     setModalRecipe(recipe)
   }
 
-  const saveModalRecipe = (recipeData) => {
-    if (modalRecipe === 'new') addRecipe(recipeData)
-    else updateRecipe(modalRecipe.id, recipeData)
-    setModalRecipe(null)
+  const saveModalRecipe = async (recipeData) => {
+    const saved = modalRecipe === 'new'
+      ? await addRecipe(recipeData)
+      : await updateRecipe(modalRecipe.id, recipeData)
+    if (saved) setModalRecipe(null)
   }
 
   const confirmDeleteRecipe = () => {
@@ -89,6 +90,7 @@ export default function RecipeManagement() {
           categories={categories}
           onSave={saveModalRecipe}
           onCancel={() => setModalRecipe(null)}
+          error={error}
         />
       )}
       {recipeToDelete && (
